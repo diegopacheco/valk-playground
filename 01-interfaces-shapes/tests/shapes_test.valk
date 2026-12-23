@@ -1,0 +1,26 @@
+test "total area adds every shape kind through the interface" {
+    let shapes = Array[Shape]{ Rectangle { width: 2.0, height: 3.0 }, Rectangle { width: 1.0, height: 4.0 } }
+    assert(total_area(shapes) == 10.0)
+}
+
+test "largest compares area and not perimeter" {
+    let long_and_thin = Rectangle { width: 10.0, height: 0.5 }
+    let compact = Rectangle { width: 3.0, height: 3.0 }
+    let winner = largest(.{ long_and_thin, compact })
+    assert((winner?.name() ?? "none") == "square")
+}
+
+test "largest of no shapes is null" {
+    assert(largest(.{}) == null)
+}
+
+test "equal sides are reported as a square" {
+    assert((Rectangle { width: 2.0, height: 2.0 }).name() == "square")
+    assert((Rectangle { width: 2.0, height: 1.0 }).name() == "rectangle")
+}
+
+test "circle area grows with the square of the radius" {
+    let small = Circle { radius: 1.0 }
+    let big = Circle { radius: 2.0 }
+    assert(big.area() == small.area() * 4.0)
+}

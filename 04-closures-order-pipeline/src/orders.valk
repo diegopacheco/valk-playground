@@ -1,0 +1,51 @@
+class Order {
+    customer: String
+    category: String
+    cents: uint
+    paid: bool
+}
+
+fn revenue(orders: Array[Order]) uint {
+    return orders.filter(fn(order) => order.paid).reduce[uint](0, fn(sum, order) => sum + order.cents)
+}
+
+fn revenue_by_category(orders: Array[Order]) HashMap[String, uint] {
+    let totals = HashMap[String, uint]{}
+    each orders.filter(fn(order) => order.paid) as order {
+        totals.add(order.category, order.cents)
+    }
+    totals.sort_keys()
+    return totals
+}
+
+fn top_customers(orders: Array[Order], limit: uint) Array[String] {
+    let totals = HashMap[String, uint]{}
+    each orders.filter(fn(order) => order.paid) as order {
+        totals.add(order.customer, order.cents)
+    }
+    let names = totals.keys()
+    names.sort(fn(a, b) {
+        let left = totals.get(a) ! 0
+        let right = totals.get(b) ! 0
+        return left == right ? a > b : left < right
+    })
+    return names.range(0, limit)
+}
+
+fn percent_off(percent: uint) fn(uint)(uint) {
+    return fn(cents: uint) uint {
+        return cents - cents * percent / 100
+    }
+}
+
+fn amount_off(amount: uint) fn(uint)(uint) {
+    return fn(cents: uint) uint {
+        return cents > amount ? cents - amount : 0
+    }
+}
+
+fn apply_all(cents: uint, discounts: Array[fn(uint)(uint)]) uint {
+    let price = cents
+    each discounts as discount : price = discount(price)
+    return price
+}

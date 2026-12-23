@@ -1,0 +1,31 @@
+fn run_all(lines: Array[String]) String {
+    let store = KvStore {}
+    return lines.map(fn(line) => store.execute(line)).join("|")
+}
+
+test "a value keeps its spaces" {
+    assert(run_all(.{ "SET city porto alegre", "GET city" }) == "OK|porto alegre")
+}
+
+test "commands ignore case and keys do not" {
+    assert(run_all(.{ "set k v", "get k", "get K" }) == "OK|v|NIL")
+}
+
+test "deleting reports whether the key existed" {
+    assert(run_all(.{ "SET a 1", "DEL a", "DEL a", "GET a", "COUNT" }) == "OK|1|0|NIL|0")
+}
+
+test "writing a key twice keeps one entry with the last value" {
+    assert(run_all(.{ "SET a 1", "SET a 2", "GET a", "COUNT" }) == "OK|OK|2|1")
+}
+
+test "bad input gets an error answer" {
+    assert(run_all(.{ "SET a", "FLY", "" }) == "ERR usage: SET key value|ERR unknown command|ERR unknown command")
+}
+
+test "a command split across packets is executed once it is complete" {
+    let reader = LineReader {}
+    assert(reader.feed("SET a").length == 0)
+    assert(reader.feed(" 1\nGET a\nDE").join("|") == "SET a 1|GET a")
+    assert(reader.feed("L a\n").join("|") == "DEL a")
+}

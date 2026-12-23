@@ -1,0 +1,5 @@
+block 0 nonce 11554 hash 0008d6a607aadf5a
+block 1 nonce 3191 hash 0008cf8b9d32bfe7
+block 2 nonce 7571 hash 000f8a8e94ebe7b0
+chain is valid
+after changing block 1 the chain is broken at block 1

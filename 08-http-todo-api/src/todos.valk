@@ -1,0 +1,43 @@
+class Todo {
+    + id: uint
+    + title: String
+    + done: bool (false)
+
+    fn clone() Todo {
+        return Todo { id: this.id, title: this.title, done: this.done }
+    }
+}
+
+union TodoError {
+    empty_title
+    not_found(uint)
+}
+
+class TodoStore {
+    todos: Array[Todo] (.{})
+    last_id: uint (0)
+
+    fn add(title: String) Todo !TodoError {
+        let clean = title.trim()
+        if clean.is_empty() : throw .empty_title
+        this.last_id++
+        let todo = Todo { id: this.last_id, title: clean }
+        this.todos.append(todo)
+        return todo
+    }
+
+    fn find(id: uint) Todo !TodoError {
+        return this.todos.find(fn(todo) => todo.id == id) ! throw .not_found(id)
+    }
+
+    fn complete(id: uint) Todo !TodoError {
+        let todo = this.find(id) !>
+        todo.done = true
+        return todo
+    }
+
+    fn remove(id: uint) !TodoError {
+        let index = this.todos.find_index(fn(todo) => todo.id == id) ! throw .not_found(id)
+        this.todos.remove(index)
+    }
+}

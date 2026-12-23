@@ -1,0 +1,38 @@
+fn sample() RoadMap {
+    let roads = RoadMap {}
+    roads.connect("a", "b", 1)
+    roads.connect("b", "c", 2)
+    roads.connect("a", "c", 10)
+    roads.connect("x", "y", 1)
+    return roads
+}
+
+test "two short roads beat one long road" {
+    assert(describe(sample(), "a", "c") == "a > b > c (3 km)")
+}
+
+test "a direct road wins when it is shorter" {
+    let roads = sample()
+    roads.connect("a", "c", 2)
+    assert(describe(roads, "a", "c") == "a > c (2 km)")
+}
+
+test "a one way road cannot be used backwards" {
+    let roads = RoadMap {}
+    roads.add_road("a", "b", 5)
+    assert(describe(roads, "a", "b") == "a > b (5 km)")
+    assert(describe(roads, "b", "a") == "no route from b to a")
+}
+
+test "a trip to the same city costs nothing" {
+    assert(describe(sample(), "a", "a") == "a (0 km)")
+}
+
+test "separate road networks have no route" {
+    assert(describe(sample(), "a", "y") == "no route from a to y")
+}
+
+test "an unknown city is named in the error" {
+    assert(describe(sample(), "a", "q") == "unknown city: q")
+    assert(describe(sample(), "q", "a") == "unknown city: q")
+}

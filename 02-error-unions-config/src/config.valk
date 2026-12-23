@@ -1,0 +1,54 @@
+union ConfigError {
+    missing(String)
+    invalid_port(String)
+    malformed_line(uint)
+}
+
+class ServerConfig {
+    host: String
+    port: uint
+    debug: bool
+}
+
+fn parse_pairs(text: String) Map[String] !ConfigError {
+    let pairs = Map[String]{}
+    each text.lines() as raw, index {
+        let line = raw.trim()
+        if line.is_empty() || line.starts_with("#") : continue
+        let split_at = line.index_of("=") ! throw .malformed_line(index + 1)
+        let key = line.range(0, split_at).trim()
+        if key.is_empty() : throw .malformed_line(index + 1)
+        pairs.set(key, line.range(split_at + 1, line.length - split_at - 1).trim())
+    }
+    return pairs
+}
+
+fn parse_port(text: String) uint !ConfigError {
+    let port = text.to_uint() ! throw .invalid_port(text)
+    if port == 0 || port > 65535 : throw .invalid_port(text)
+    return port
+}
+
+fn load_config(text: String) ServerConfig !ConfigError {
+    let pairs = parse_pairs(text) !>
+    let host = pairs.get("host") ! throw .missing("host")
+    let port = pairs.get("port") ! throw .missing("port")
+    return ServerConfig {
+        host: host
+        port: parse_port(port) !>
+        debug: (pairs.get("debug") ! "false") == "true"
+    }
+}
+
+fn explain(error: ConfigError) String {
+    return match error {
+        .missing(key) => "missing key: %key"
+        .invalid_port(value) => "invalid port: %value"
+        .malformed_line(line) => "malformed line: %line"
+    }
+}
+
+fn describe(text: String) String {
+    let config = load_config(text) ! return "error, %{explain(E)}"
+    return "ok, %{config.host}:%{config.port} debug=%{config.debug}"
+}

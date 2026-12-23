@@ -1,0 +1,14 @@
+fn main() {
+    let roads = RoadMap {}
+    roads.connect("Porto Alegre", "Florianopolis", 460)
+    roads.connect("Florianopolis", "Curitiba", 300)
+    roads.connect("Porto Alegre", "Curitiba", 780)
+    roads.connect("Curitiba", "Sao Paulo", 410)
+    roads.connect("Sao Paulo", "Rio de Janeiro", 430)
+    roads.connect("Manaus", "Boa Vista", 750)
+
+    println(describe(roads, "Porto Alegre", "Curitiba"))
+    println(describe(roads, "Porto Alegre", "Rio de Janeiro"))
+    println(describe(roads, "Porto Alegre", "Manaus"))
+    println(describe(roads, "Porto Alegre", "Atlantis"))
+}

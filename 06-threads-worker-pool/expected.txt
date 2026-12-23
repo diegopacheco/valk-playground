@@ -1,0 +1,4 @@
+1 workers: 17984 primes below 200000 from 40 chunks
+2 workers: 17984 primes below 200000 from 40 chunks
+4 workers: 17984 primes below 200000 from 40 chunks
+8 workers: 17984 primes below 200000 from 40 chunks

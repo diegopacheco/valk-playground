@@ -1,0 +1,4 @@
+ok, localhost:8080 debug=true
+error, missing key: port
+error, invalid port: 99999
+error, malformed line: 2

@@ -1,0 +1,12 @@
+fn main() {
+    let chain = Chain { difficulty: 3 }
+    each Array[String]{ "ana pays bob 10", "bob pays cid 4", "cid pays dan 1" } as data {
+        let block = chain.add(data)
+        println("block %{block.index} nonce %{block.nonce} hash %{block.hash.range(0, 16)}")
+    }
+    println("chain is %{status(chain)}")
+
+    let target = chain.blocks.get(1) ! panic("missing block")
+    target.data = "bob pays cid 4000"
+    println("after changing block 1 the chain is %{status(chain)}")
+}

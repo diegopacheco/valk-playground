@@ -1,0 +1,16 @@
+use valk.fs
+
+fn main(args: Array[String]) {
+    let path = args.get(1) ! "data/access.log"
+    let text = fs.read(path) ! {
+        println("cannot read %path")
+        exit(1)
+    }
+    let report = analyze(text) ! panic("invalid pattern")
+
+    println("requests: %{report.requests}, skipped lines: %{report.skipped}, bytes: %{report.bytes}")
+    println("server errors: %{report.error_percent()} percent")
+    each report.statuses as count, status : println("  status %status: %count")
+    println("top paths:")
+    each report.top_paths(3) as name : println("  %name: %{report.paths.get(name) ! 0}")
+}

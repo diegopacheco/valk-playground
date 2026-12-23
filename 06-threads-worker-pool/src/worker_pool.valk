@@ -1,0 +1,72 @@
+use valk.sync
+use valk.thread
+
+value CHUNK (5000)
+
+class Tally {
+    primes: uint (0)
+    chunks: uint (0)
+}
+
+union PoolError {
+    no_workers
+    failed
+}
+
+fn is_prime(number: uint) bool {
+    if number < 2 : return false
+    let divisor: uint = 2
+    while divisor * divisor <= number {
+        if number % divisor == 0 : return false
+        divisor++
+    }
+    return true
+}
+
+fn count_in_chunk(start: uint, limit: uint) uint {
+    let end = start + CHUNK < limit ? start + CHUNK : limit
+    let found: uint = 0
+    let number = start
+    while number < end {
+        if is_prime(number) : found++
+        number++
+    }
+    return found
+}
+
+fn work(jobs: sync.Channel[uint], tally: Lock[Tally], limit: uint) {
+    each jobs as start {
+        let found = count_in_chunk(start, limit)
+        lock tally as state {
+            state.primes += found
+            state.chunks++
+        }
+    }
+}
+
+fn count_primes(limit: uint, workers: uint) (uint, uint) !PoolError {
+    if workers == 0 : throw .no_workers
+    let jobs = sync.Channel[uint].new() ! throw .failed
+    let tally: Lock[Tally] = .new(Tally {}) ! throw .failed
+
+    let threads = Array[thread.Thread[void]]{}
+    each 0 .. workers {
+        threads.append(thread.start(fn() { work(jobs, tally, limit) }) ! throw .failed)
+    }
+
+    let start: uint = 0
+    while start < limit {
+        jobs.send(start) ! throw .failed
+        start += CHUNK
+    }
+    jobs.close()
+    each threads as worker : worker.await()
+
+    let primes: uint = 0
+    let chunks: uint = 0
+    lock tally as state {
+        primes = state.primes
+        chunks = state.chunks
+    }
+    return (primes, chunks)
+}

@@ -1,0 +1,6 @@
+fn main() {
+    println(describe("# service\nhost = localhost\nport = 8080\ndebug = true"))
+    println(describe("host = localhost"))
+    println(describe("host = localhost\nport = 99999"))
+    println(describe("host = localhost\nport 8080"))
+}

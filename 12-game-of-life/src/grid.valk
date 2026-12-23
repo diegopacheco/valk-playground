@@ -1,0 +1,62 @@
+class Grid {
+    width: uint
+    height: uint
+    cells: Array[bool]
+
+    static fn parse(rows: Array[String]) Grid {
+        let width = (rows.first() ! "").length
+        let cells = Array[bool]{}
+        each rows as row {
+            each 0 .. width as x : cells.append(x < row.length && row[x] == '#')
+        }
+        return Grid { width: width, height: rows.length, cells: cells }
+    }
+
+    fn is_alive(x: uint, y: uint) bool {
+        return this.cells.get(y * this.width + x) ! false
+    }
+
+    fn neighbours(x: uint, y: uint) uint {
+        let count: uint = 0
+        each 0 .. 3 as row {
+            each 0 .. 3 as column {
+                if row == 1 && column == 1 : continue
+                let near_x = (x + this.width + column - 1) % this.width
+                let near_y = (y + this.height + row - 1) % this.height
+                if this.is_alive(near_x, near_y) : count++
+            }
+        }
+        return count
+    }
+
+    fn next() Grid {
+        let cells = Array[bool].new(this.cells.length)
+        each 0 .. this.height as y {
+            each 0 .. this.width as x {
+                let near = this.neighbours(x, y)
+                cells.append(near == 3 || (near == 2 && this.is_alive(x, y)))
+            }
+        }
+        return Grid { width: this.width, height: this.height, cells: cells }
+    }
+
+    fn after(generations: uint) Grid {
+        let grid = this
+        each 0 .. generations : grid = grid.next()
+        return grid
+    }
+
+    fn population() uint {
+        return this.cells.count(fn(alive) => alive)
+    }
+
+    fn rows() Array[String] {
+        let rows = Array[String]{}
+        each 0 .. this.height as y {
+            let row = ""
+            each 0 .. this.width as x : row += this.is_alive(x, y) ? "#" : "."
+            rows.append(row)
+        }
+        return rows
+    }
+}

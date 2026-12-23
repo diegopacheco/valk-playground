@@ -1,0 +1,6 @@
+fn main() {
+    each Array[uint]{ 1, 2, 4, 8 } as workers {
+        let primes, chunks = count_primes(200000, workers) ! panic("worker pool failed")
+        println("%workers workers: %primes primes below 200000 from %chunks chunks")
+    }
+}

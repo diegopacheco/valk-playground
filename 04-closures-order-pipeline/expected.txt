@@ -1,0 +1,6 @@
+revenue in cents: 13998
+  books: 4200
+  games: 8499
+  music: 1299
+top customers: ana, bob
+10000 cents after 10 percent off then 500 off: 8500

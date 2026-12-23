@@ -1,0 +1,27 @@
+test "comments, blank lines and spaces do not change the values" {
+    let config = load_config("# note\n\n  host =  db.local \nport=5432") ! panic("must parse")
+    assert(config.host == "db.local")
+    assert(config.port == 5432)
+}
+
+test "debug stays off unless it is turned on" {
+    assert(describe("host=a\nport=1") == "ok, a:1 debug=false")
+    assert(describe("host=a\nport=1\ndebug=true") == "ok, a:1 debug=true")
+}
+
+test "a missing key names the key so the user can fix it" {
+    assert(describe("port=80") == "error, missing key: host")
+    assert(describe("host=a") == "error, missing key: port")
+}
+
+test "a port outside 1 to 65535 is rejected" {
+    assert(describe("host=a\nport=65535") == "ok, a:65535 debug=false")
+    assert(describe("host=a\nport=65536") == "error, invalid port: 65536")
+    assert(describe("host=a\nport=0") == "error, invalid port: 0")
+    assert(describe("host=a\nport=http") == "error, invalid port: http")
+}
+
+test "a malformed line reports its position in the file" {
+    assert(describe("host=a\n# note\nport 80") == "error, malformed line: 3")
+    assert(describe("=a") == "error, malformed line: 1")
+}

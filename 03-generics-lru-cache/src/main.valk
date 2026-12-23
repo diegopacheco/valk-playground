@@ -1,0 +1,18 @@
+fn main() {
+    let cache = LruCache[String, int] { capacity: 3 }
+    cache.put("a", 1)
+    cache.put("b", 2)
+    cache.put("c", 3)
+    println("filled: %{cache.keys().join(" ")}")
+
+    cache.get("a")
+    println("after reading a: %{cache.keys().join(" ")}")
+
+    cache.put("d", 4)
+    println("after adding d: %{cache.keys().join(" ")}")
+    println("b is cached: %{cache.get("b") != null}")
+
+    let squares = LruCache[int, String] { capacity: 2 }
+    squares.put(3, "nine")
+    println("square of 3: %{squares.get(3) ?? "unknown"}")
+}

@@ -1,0 +1,37 @@
+fn line(path: String, status: String, size: String ("10")) String {
+    return "10.0.0.1 - - [22/Dec/2026:10:00:01 +0000] \"GET %path HTTP/1.1\" %status %size\n"
+}
+
+fn report_of(text: String) Report {
+    return analyze(text) ! panic("invalid pattern")
+}
+
+test "query strings do not split the count of one path" {
+    let report = report_of(line("/a?x=1", "200") + line("/a?x=2", "200"))
+    assert((report.paths.get("/a") ! 0) == 2)
+    assert(report.paths.length == 1)
+}
+
+test "only 5xx answers count as server errors" {
+    let report = report_of(line("/", "200") + line("/", "404") + line("/", "500") + line("/", "503"))
+    assert(report.error_percent() == 50)
+}
+
+test "a broken line is skipped, counted and does not stop the report" {
+    let report = report_of("garbage\n\n" + line("/", "200"))
+    assert(report.skipped == 1)
+    assert(report.requests == 1)
+}
+
+test "a dash size counts as zero bytes" {
+    assert(report_of(line("/", "304", "-") + line("/", "200", "70")).bytes == 70)
+}
+
+test "top paths are ordered by hits and then by name" {
+    let report = report_of(line("/b", "200") + line("/a", "200") + line("/c", "200") + line("/c", "200"))
+    assert(report.top_paths(2).join(",") == "/c,/a")
+}
+
+test "an empty log reports zero percent errors" {
+    assert(report_of("").error_percent() == 0)
+}

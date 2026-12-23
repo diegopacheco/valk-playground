@@ -1,0 +1,48 @@
+use valk.math
+
+interface Shape {
+    fn name() String;
+    fn area() float;
+    fn perimeter() float;
+}
+
+class Circle is Shape {
+    radius: float
+
+    fn name() String {
+        return "circle"
+    }
+
+    fn area() float {
+        return math.PI * this.radius * this.radius
+    }
+
+    fn perimeter() float {
+        return 2.0 * math.PI * this.radius
+    }
+}
+
+class Rectangle is Shape {
+    width: float
+    height: float
+
+    fn name() String {
+        return this.width == this.height ? "square" : "rectangle"
+    }
+
+    fn area() float {
+        return this.width * this.height
+    }
+
+    fn perimeter() float {
+        return 2.0 * (this.width + this.height)
+    }
+}
+
+fn total_area(shapes: Array[Shape]) float {
+    return shapes.reduce[float](0.0, fn(sum, shape) => sum + shape.area())
+}
+
+fn largest(shapes: Array[Shape]) ?Shape {
+    return shapes.max_by[float](fn(shape) => shape.area()) ! null
+}

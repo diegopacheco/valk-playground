@@ -1,0 +1,32 @@
+fn order(customer: String, category: String, cents: uint, paid: bool (true)) Order {
+    return Order { customer: customer, category: category, cents: cents, paid: paid }
+}
+
+test "unpaid orders never count as revenue" {
+    assert(revenue(.{ order("ana", "books", 100), order("bob", "books", 900, false) }) == 100)
+    assert(revenue(.{}) == 0)
+}
+
+test "revenue is grouped per category in name order" {
+    let totals = revenue_by_category(.{ order("a", "music", 5), order("b", "books", 7), order("c", "music", 10) })
+    assert(totals.keys().join(",") == "books,music")
+    assert((totals.get("music") ! 0) == 15)
+}
+
+test "customers are ranked by total spend and not by order size" {
+    let orders = Array[Order]{ order("ana", "x", 60), order("bob", "x", 100), order("ana", "x", 60) }
+    assert(top_customers(orders, 1).join(",") == "ana")
+}
+
+test "customers with the same spend are ranked by name" {
+    assert(top_customers(.{ order("zed", "x", 10), order("amy", "x", 10) }, 5).join(",") == "amy,zed")
+}
+
+test "discounts apply in the order they are listed" {
+    assert(apply_all(10000, .{ percent_off(10), amount_off(500) }) == 8500)
+    assert(apply_all(10000, .{ amount_off(500), percent_off(10) }) == 8550)
+}
+
+test "a discount never makes the price negative" {
+    assert(apply_all(300, .{ amount_off(500) }) == 0)
+}

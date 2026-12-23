@@ -1,0 +1,12 @@
+requests: 10, skipped lines: 1, bytes: 7664
+server errors: 20 percent
+  status 200: 5
+  status 201: 1
+  status 304: 1
+  status 404: 1
+  status 500: 1
+  status 503: 1
+top paths:
+  /products: 3
+  /cart: 2
+  /home: 2

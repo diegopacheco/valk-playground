@@ -1,0 +1,47 @@
+use valk.regex
+
+value LINE_PATTERN ("^(\\S+) \\S+ \\S+ \\[[^\\]]+\\] \"([A-Z]+) (\\S+)[^\"]*\" (\\d{3}) (\\d+|-)$")
+
+class Report {
+    requests: uint (0)
+    skipped: uint (0)
+    bytes: uint (0)
+    errors: uint (0)
+    statuses: HashMap[String, uint] (.{})
+    paths: HashMap[String, uint] (.{})
+
+    fn error_percent() uint {
+        return this.requests == 0 ? 0 : this.errors * 100 / this.requests
+    }
+
+    fn top_paths(limit: uint) Array[String] {
+        let paths = this.paths.keys()
+        paths.sort(fn(a, b) {
+            let left = this.paths.get(a) ! 0
+            let right = this.paths.get(b) ! 0
+            return left == right ? a > b : left < right
+        })
+        return paths.range(0, limit)
+    }
+}
+
+fn analyze(text: String) Report !regex.RegexError {
+    let pattern = regex.Regex.new(LINE_PATTERN) !>
+    let report = Report {}
+    each text.lines() as line {
+        if line.trim().is_empty() : continue
+        let found = pattern.find(line)
+        if found == null {
+            report.skipped++
+            continue
+        }
+        let status = found.get(4) ?? ""
+        report.requests++
+        report.bytes += (found.get(5) ?? "").to_uint() ! 0
+        report.statuses.add(status, 1)
+        report.paths.add((found.get(3) ?? "").split("?").first() ! "", 1)
+        if status.starts_with("5") : report.errors++
+    }
+    report.statuses.sort_keys()
+    return report
+}

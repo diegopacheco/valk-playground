@@ -1,0 +1,17 @@
+fn main() {
+    let services = Array[Service]{
+        Service { name: "users", latency_ms: 120 }
+        Service { name: "orders", latency_ms: 80 }
+        Service { name: "billing", latency_ms: 100, healthy: false }
+        Service { name: "search", latency_ms: 60 }
+    }
+
+    each call_all(services) as line : println(line)
+
+    let sequential = elapsed_ms(fn() { call_in_sequence(services) })
+    let concurrent = elapsed_ms(fn() { call_all(services) })
+    println("concurrent run is at least twice as fast: %{concurrent * 2 <= sequential}")
+
+    let sum = sum_from_channel(100) ! panic("channel failed")
+    println("sum of 1 to 100 through a channel: %sum")
+}

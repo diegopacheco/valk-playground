@@ -1,0 +1,16 @@
+fn main() {
+    let orders = Array[Order]{
+        Order { customer: "ana", category: "books", cents: 4200, paid: true }
+        Order { customer: "bob", category: "games", cents: 5999, paid: true }
+        Order { customer: "ana", category: "games", cents: 2500, paid: true }
+        Order { customer: "cid", category: "books", cents: 9900, paid: false }
+        Order { customer: "dan", category: "music", cents: 1299, paid: true }
+    }
+
+    println("revenue in cents: %{revenue(orders)}")
+    each revenue_by_category(orders) as cents, category : println("  %category: %cents")
+    println("top customers: %{top_customers(orders, 2).join(", ")}")
+
+    let discounts = Array[fn(uint)(uint)]{ percent_off(10), amount_off(500) }
+    println("10000 cents after 10 percent off then 500 off: %{apply_all(10000, discounts)}")
+}

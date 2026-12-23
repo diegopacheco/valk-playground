@@ -1,0 +1,14 @@
+fn main() {
+    let shapes = Array[Shape]{
+        Circle { radius: 1.5 }
+        Rectangle { width: 4.0, height: 2.5 }
+        Rectangle { width: 3.0, height: 3.0 }
+    }
+
+    each shapes as shape {
+        println("%{shape.name()}: area %{shape.area()}, perimeter %{shape.perimeter()}")
+    }
+
+    println("total area: %{total_area(shapes)}")
+    println("largest: %{largest(shapes)?.name() ?? "none"}")
+}

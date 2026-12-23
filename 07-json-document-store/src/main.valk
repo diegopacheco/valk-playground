@@ -1,0 +1,22 @@
+use valk.fs
+
+fn run(path: String) !StoreError {
+    let store = UserStore.open(path) !>
+    store.add("Ana", "ana@mail.test", .{ "admin", "dev" }) !>
+    store.add("Bob", "bob@mail.test", .{ "dev" }) !>
+    store.add("Cid", "cid@mail.test", .{}) !>
+    store.remove(2) !>
+
+    let reopened = UserStore.open(path) !>
+    println("users after reopening the file: %{reopened.users.length}")
+    each reopened.users as user : println("  %{user.id} %{user.name} [%{user.tags.join(", ")}]")
+    println("devs: %{reopened.with_tag("dev").map(fn(user) => user.name).join(", ")}")
+
+    reopened.add("Other Ana", "ana@mail.test", .{}) ! println("rejected, %{explain(E)}")
+}
+
+fn main() {
+    let dir = fs.create_temp_dir() ! panic("cannot create a temp directory")
+    run(fs.add(dir, "users.json")) ! println("failed, %{explain(E)}")
+    fs.delete_all(dir) ! panic("cannot clean the temp directory")
+}

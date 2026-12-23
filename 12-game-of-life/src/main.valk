@@ -1,0 +1,16 @@
+fn main() {
+    let grid = Grid.parse(.{
+        ".#......"
+        "..#....."
+        "###....."
+        "........"
+        "........"
+        "........"
+    })
+
+    each Array[uint]{ 0, 4, 8, 12 } as generation {
+        let current = grid.after(generation)
+        println("generation %generation, population %{current.population()}")
+        println(current.rows().join("\n"))
+    }
+}

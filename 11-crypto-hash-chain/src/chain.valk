@@ -1,0 +1,57 @@
+use valk.crypto
+
+class Block {
+    index: uint
+    data: String
+    previous: String
+    nonce: uint (0)
+    hash: String ("")
+
+    fn digest() String {
+        return crypto.sha256_hex("%{this.index}|%{this.previous}|%{this.nonce}|%{this.data}")
+    }
+}
+
+class Chain {
+    difficulty: uint
+    blocks: Array[Block] (.{})
+
+    fn add(data: String) Block {
+        let block = Block { index: this.blocks.length, data: data, previous: this.last_hash() }
+        block.hash = block.digest()
+        while !this.is_mined(block.hash) {
+            block.nonce++
+            block.hash = block.digest()
+        }
+        this.blocks.append(block)
+        return block
+    }
+
+    fn first_invalid() ?uint {
+        let previous = genesis_hash()
+        each this.blocks as block, index {
+            let linked = block.index == index && block.previous == previous
+            if !linked || block.hash != block.digest() || !this.is_mined(block.hash) : return index
+            previous = block.hash
+        }
+        return null
+    }
+
+    fn last_hash() String {
+        let block = this.blocks.last() ! return genesis_hash()
+        return block.hash
+    }
+
+    fn is_mined(hash: String) bool {
+        return hash.starts_with("0".repeat(this.difficulty))
+    }
+}
+
+fn genesis_hash() String {
+    return "0".repeat(64)
+}
+
+fn status(chain: Chain) String {
+    let index = chain.first_invalid() ?? return "valid"
+    return "broken at block %index"
+}

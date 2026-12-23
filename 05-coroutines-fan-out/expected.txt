@@ -1,0 +1,6 @@
+users ok
+orders ok
+billing down
+search ok
+concurrent run is at least twice as fast: true
+sum of 1 to 100 through a channel: 5050

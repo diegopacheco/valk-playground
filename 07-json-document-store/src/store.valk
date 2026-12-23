@@ -1,0 +1,60 @@
+use valk.fs
+use valk.json
+
+class User {
+    + id: uint
+    + name: String
+    + email: String
+    + tags: Array[String] (.{})
+}
+
+union StoreError {
+    duplicate_email(String)
+    not_found(uint)
+    corrupt
+    io
+}
+
+class UserStore {
+    path: String
+    users: Array[User] (.{})
+
+    static fn open(path: String) UserStore !StoreError {
+        if !fs.exists(path) : return UserStore { path: path }
+        let text = fs.read(path) ! throw .io
+        let users = json.decode_to[Array[User]](text) ! throw .corrupt
+        return UserStore { path: path, users: users }
+    }
+
+    fn add(name: String, email: String, tags: Array[String]) User !StoreError {
+        if this.users.any(fn(user) => user.email == email) : throw .duplicate_email(email)
+        let highest = this.users.reduce[uint](0, fn(max, user) => user.id > max ? user.id : max)
+        let user = User { id: highest + 1, name: name, email: email, tags: tags }
+        this.users.append(user)
+        this.save() !>
+        return user
+    }
+
+    fn remove(id: uint) !StoreError {
+        let index = this.users.find_index(fn(user) => user.id == id) ! throw .not_found(id)
+        this.users.remove(index)
+        this.save() !>
+    }
+
+    fn with_tag(tag: String) Array[User] {
+        return this.users.filter(fn(user) => user.tags.contains(tag))
+    }
+
+    fn save() !StoreError {
+        fs.write_atomic(this.path, json.encode(this.users, true)) ! throw .io
+    }
+}
+
+fn explain(error: StoreError) String {
+    return match error {
+        .duplicate_email(email) => "email already used: %email"
+        .not_found(id) => "no user with id %id"
+        .corrupt => "the file is not valid"
+        .io => "the file cannot be read or written"
+    }
+}

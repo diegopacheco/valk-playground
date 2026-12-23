@@ -1,0 +1,64 @@
+use valk.fs
+
+fn temp_path() String {
+    let dir = fs.create_temp_dir() ! panic("cannot create a temp directory")
+    return fs.add(dir, "users.json")
+}
+
+fn clean(path: String) {
+    fs.delete_all(fs.dir_of(path)) ! panic("cannot clean the temp directory")
+}
+
+fn open(path: String) UserStore {
+    return UserStore.open(path) ! panic("must open")
+}
+
+fn add(store: UserStore, name: String, email: String, tags: Array[String] (.{})) String {
+    let user = store.add(name, email, tags) ! return explain(E)
+    return "%{user.id}"
+}
+
+test "users survive closing and reopening the file" {
+    let path = temp_path()
+    add(open(path), "Zoë \"Z\"", "z@mail.test", .{ "dev" })
+    let user = open(path).users.first() ! panic("user was lost")
+    assert(user.name == "Zoë \"Z\"")
+    assert(user.tags.join(",") == "dev")
+    clean(path)
+}
+
+test "two users cannot share an email" {
+    let path = temp_path()
+    let store = open(path)
+    add(store, "Ana", "a@mail.test")
+    assert(add(store, "Other", "a@mail.test") == "email already used: a@mail.test")
+    assert(open(path).users.length == 1)
+    clean(path)
+}
+
+test "ids keep growing after a removal in the middle" {
+    let path = temp_path()
+    let store = open(path)
+    add(store, "A", "a@mail.test")
+    add(store, "B", "b@mail.test")
+    store.remove(1) ! panic("must remove")
+    assert(add(store, "C", "c@mail.test") == "3")
+    clean(path)
+}
+
+test "removing an unknown id is an error" {
+    let path = temp_path()
+    let message = "removed"
+    open(path).remove(9) ! { message = explain(E) }
+    assert(message == "no user with id 9")
+    clean(path)
+}
+
+test "a damaged file is reported and not replaced with an empty store" {
+    let path = temp_path()
+    fs.write(path, "[{\"id\":1") ! panic("cannot write")
+    let message = "opened"
+    UserStore.open(path) ! { message = explain(E) }
+    assert(message == "the file is not valid")
+    clean(path)
+}

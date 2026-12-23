@@ -1,0 +1,74 @@
+class Node[K, V] {
+    key: K
+    value: V
+    newer: ?Node[K, V] (null)
+    older: ?Node[K, V] (null)
+}
+
+class LruCache[K, V] {
+    capacity: uint
+    nodes: HashMap[K, Node[K, V]] (.{})
+    newest: ?Node[K, V] (null)
+    oldest: ?Node[K, V] (null)
+
+    fn get(key: K) ?V {
+        let node = this.nodes.get(key) ! return null
+        this.detach(node)
+        this.attach(node)
+        return node.value
+    }
+
+    fn put(key: K, value: V) {
+        if this.capacity == 0 : return
+        if this.nodes.has(key) : this.remove(key)
+        if this.nodes.length == this.capacity : this.evict()
+        let node = Node[K, V] { key: key, value: value }
+        this.nodes.set(key, node)
+        this.attach(node)
+    }
+
+    fn remove(key: K) {
+        let node = this.nodes.get(key) ! return
+        this.detach(node)
+        this.nodes.remove(key)
+    }
+
+    fn keys() Array[K] {
+        let keys = Array[K]{}
+        let current = this.newest
+        while current != null {
+            keys.append(current.key)
+            current = current.older
+        }
+        return keys
+    }
+
+    fn evict() {
+        let node = this.oldest ?? return
+        this.remove(node.key)
+    }
+
+    fn attach(node: Node[K, V]) {
+        let previous = this.newest
+        node.older = previous
+        node.newer = null
+        if previous != null : previous.newer = node
+        this.newest = node
+        if this.oldest == null : this.oldest = node
+    }
+
+    fn detach(node: Node[K, V]) {
+        let newer = node.newer
+        let older = node.older
+        if newer != null {
+            newer.older = older
+        } else {
+            this.newest = older
+        }
+        if older != null {
+            older.newer = newer
+        } else {
+            this.oldest = newer
+        }
+    }
+}

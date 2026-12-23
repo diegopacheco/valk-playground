@@ -1,0 +1,5 @@
+filled: c b a
+after reading a: a c b
+after adding d: d a c
+b is cached: false
+square of 3: nine

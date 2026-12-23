@@ -1,0 +1,7 @@
+fn main(args: Array[String]) {
+    let port = (args.get(1) ! "").to(u16) ! {
+        println("usage: app <port>")
+        exit(1)
+    }
+    serve(port) ! panic("cannot listen on port %port")
+}

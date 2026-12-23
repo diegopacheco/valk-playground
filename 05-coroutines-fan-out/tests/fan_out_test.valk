@@ -1,0 +1,21 @@
+synctest "all calls wait together so the total is close to the slowest one" {
+    let services = Array[Service]{}
+    each 0 .. 10 as i : services.append(Service { name: "s%i", latency_ms: 100 })
+    let spent = elapsed_ms(fn() { call_all(services) })
+    assert(spent >= 100)
+    assert(spent < 500)
+}
+
+test "results keep the request order even when later calls finish first" {
+    let services = Array[Service]{ Service { name: "slow", latency_ms: 60 }, Service { name: "fast", latency_ms: 1 } }
+    assert(call_all(services).join(",") == "slow ok,fast ok")
+}
+
+test "one failing service does not lose the other results" {
+    let services = Array[Service]{ Service { name: "a", latency_ms: 1, healthy: false }, Service { name: "b", latency_ms: 1 } }
+    assert(call_all(services).join(",") == "a down,b ok")
+}
+
+test "a bounded channel delivers every value once" {
+    assert((sum_from_channel(100) ! 0) == 5050)
+}

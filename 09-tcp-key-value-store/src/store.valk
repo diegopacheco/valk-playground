@@ -1,0 +1,43 @@
+class KvStore {
+    entries: Map[String] (.{})
+
+    fn execute(line: String) String {
+        let parts = line.trim().split(" ", 3)
+        let command = (parts.get(0) ! "").upper()
+        let key = parts.get(1) ! ""
+        return match command {
+            "PING" => "PONG"
+            "COUNT" => "%{this.entries.length}"
+            "SET" => this.set(key, parts.get(2) ! "")
+            "GET" => this.get(key)
+            "DEL" => this.remove(key)
+            default => "ERR unknown command"
+        }
+    }
+
+    fn set(key: String, value: String) String {
+        if key.is_empty() || value.is_empty() : return "ERR usage: SET key value"
+        this.entries.set(key, value)
+        return "OK"
+    }
+
+    fn get(key: String) String {
+        return this.entries.get(key) ! "NIL"
+    }
+
+    fn remove(key: String) String {
+        if !this.entries.has(key) : return "0"
+        this.entries.remove(key)
+        return "1"
+    }
+}
+
+class LineReader {
+    pending: String ("")
+
+    fn feed(chunk: String) Array[String] {
+        let parts = (this.pending + chunk).split("\n")
+        this.pending = parts.pop_last() ! ""
+        return parts
+    }
+}

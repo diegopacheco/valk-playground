@@ -1,0 +1,46 @@
+fn filled() LruCache[String, int] {
+    let cache = LruCache[String, int] { capacity: 2 }
+    cache.put("a", 1)
+    cache.put("b", 2)
+    return cache
+}
+
+test "the entry unused for the longest time is evicted first" {
+    let cache = filled()
+    cache.put("c", 3)
+    assert(cache.get("a") == null)
+    assert(cache.keys().join(",") == "c,b")
+}
+
+test "reading an entry protects it from the next eviction" {
+    let cache = filled()
+    cache.get("a")
+    cache.put("c", 3)
+    assert((cache.get("a") ?? 0) == 1)
+    assert(cache.get("b") == null)
+}
+
+test "writing an existing key updates it without evicting others" {
+    let cache = filled()
+    cache.put("a", 10)
+    assert(cache.keys().join(",") == "a,b")
+    assert((cache.get("a") ?? 0) == 10)
+}
+
+test "removing the middle entry keeps the order linked" {
+    let cache = LruCache[String, int] { capacity: 3 }
+    cache.put("a", 1)
+    cache.put("b", 2)
+    cache.put("c", 3)
+    cache.remove("b")
+    assert(cache.keys().join(",") == "c,a")
+    cache.put("d", 4)
+    cache.put("e", 5)
+    assert(cache.keys().join(",") == "e,d,c")
+}
+
+test "a cache with no capacity stores nothing" {
+    let cache = LruCache[String, int] { capacity: 0 }
+    cache.put("a", 1)
+    assert(cache.get("a") == null)
+}

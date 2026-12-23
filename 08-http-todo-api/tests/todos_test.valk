@@ -1,0 +1,41 @@
+fn add(store: TodoStore, title: String) Todo {
+    return store.add(title) ! panic("must add")
+}
+
+test "a todo starts open and its title is trimmed" {
+    let todo = add(TodoStore {}, "  buy milk ")
+    assert(todo.title == "buy milk")
+    assert(!todo.done)
+}
+
+test "a blank title is rejected and does not use an id" {
+    let store = TodoStore {}
+    let rejected = false
+    store.add("   ") ! { rejected = true }
+    assert(rejected)
+    assert(add(store, "first").id == 1)
+}
+
+test "the id of a removed todo is never given to another one" {
+    let store = TodoStore {}
+    add(store, "a")
+    store.remove(1) ! panic("must remove")
+    assert(add(store, "b").id == 2)
+}
+
+test "completing one todo leaves the others open" {
+    let store = TodoStore {}
+    add(store, "a")
+    add(store, "b")
+    store.complete(2) ! panic("must complete")
+    assert(store.todos.map(fn(todo) => todo.done).join(",") == "false,true")
+}
+
+test "an unknown id is an error for find, complete and remove" {
+    let store = TodoStore {}
+    let errors = 0
+    store.find(7) ! { errors++ }
+    store.complete(7) ! { errors++ }
+    store.remove(7) ! { errors++ }
+    assert(errors == 3)
+}

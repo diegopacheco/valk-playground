@@ -1,0 +1,49 @@
+fn sample() Chain {
+    let chain = Chain { difficulty: 2 }
+    chain.add("a")
+    chain.add("b")
+    chain.add("c")
+    return chain
+}
+
+fn block_at(chain: Chain, index: uint) Block {
+    return chain.blocks.get(index) ! panic("missing block")
+}
+
+test "an untouched chain is valid" {
+    assert(status(sample()) == "valid")
+    assert(status(Chain { difficulty: 2 }) == "valid")
+}
+
+test "every block carries the hash of the block before it" {
+    let chain = sample()
+    assert(block_at(chain, 2).previous == block_at(chain, 1).hash)
+}
+
+test "every hash meets the difficulty" {
+    each sample().blocks as block : assert(block.hash.starts_with("00"))
+}
+
+test "changing data is found at the changed block" {
+    let chain = sample()
+    block_at(chain, 1).data = "x"
+    assert(status(chain) == "broken at block 1")
+}
+
+test "recomputing the hash of a changed block does not hide the change" {
+    let chain = sample()
+    let block = block_at(chain, 0)
+    block.data = "x"
+    block.hash = block.digest()
+    while !chain.is_mined(block.hash) {
+        block.nonce++
+        block.hash = block.digest()
+    }
+    assert(status(chain) == "broken at block 1")
+}
+
+test "removing a block breaks the chain" {
+    let chain = sample()
+    chain.blocks.remove(1)
+    assert(status(chain) == "broken at block 1")
+}

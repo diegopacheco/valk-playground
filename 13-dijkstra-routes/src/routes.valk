@@ -1,0 +1,78 @@
+class Road {
+    to: String
+    km: uint
+}
+
+class Stop {
+    city: String
+    km: uint
+}
+
+class Route {
+    cities: Array[String]
+    km: uint
+}
+
+union RouteError {
+    unknown_city(String)
+    no_route
+}
+
+class RoadMap {
+    roads: HashMap[String, Array[Road]] (.{})
+
+    fn connect(a: String, b: String, km: uint) {
+        this.add_road(a, b, km)
+        this.add_road(b, a, km)
+    }
+
+    fn add_road(from: String, to: String, km: uint) {
+        if !this.roads.has(from) : this.roads.set(from, .{})
+        if !this.roads.has(to) : this.roads.set(to, .{})
+        let roads = this.roads.get(from) ! return
+        roads.append(Road { to: to, km: km })
+    }
+
+    fn shortest(from: String, to: String) Route !RouteError {
+        if !this.roads.has(from) : throw .unknown_city(from)
+        if !this.roads.has(to) : throw .unknown_city(to)
+
+        let best = HashMap[String, uint]{ from => 0 }
+        let previous = HashMap[String, String]{}
+        let queue = Heap[Stop].new(fn(a: Stop, b: Stop) bool { return a.km < b.km })
+        queue.push(Stop { city: from, km: 0 })
+
+        while !queue.is_empty() {
+            let stop = queue.pop() ! break
+            if stop.city == to : return Route { cities: trace(previous, to), km: stop.km }
+            if stop.km > (best.get(stop.city) ! uint.$max) : continue
+            each this.roads.get(stop.city) ! throw .unknown_city(stop.city) as road {
+                let km = stop.km + road.km
+                if km >= (best.get(road.to) ! uint.$max) : continue
+                best.set(road.to, km)
+                previous.set(road.to, stop.city)
+                queue.push(Stop { city: road.to, km: km })
+            }
+        }
+        throw .no_route
+    }
+}
+
+fn trace(previous: HashMap[String, String], to: String) Array[String] {
+    let cities = Array[String]{ to }
+    let city = to
+    while previous.has(city) {
+        city = previous.get(city) ! break
+        cities.append(city)
+    }
+    cities.reverse()
+    return cities
+}
+
+fn describe(roads: RoadMap, from: String, to: String) String {
+    let route = roads.shortest(from, to) ! return match E {
+        .unknown_city(city) => "unknown city: %city"
+        .no_route => "no route from %from to %to"
+    }
+    return "%{route.cities.join(" > ")} (%{route.km} km)"
+}

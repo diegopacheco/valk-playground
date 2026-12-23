@@ -1,0 +1,5 @@
+circle: area 7.0685834705770345, perimeter 9.42477796076938
+rectangle: area 10, perimeter 13
+square: area 9, perimeter 12
+total area: 26.068583470577035
+largest: rectangle

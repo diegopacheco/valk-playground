@@ -1,0 +1,50 @@
+use valk.sync
+use valk.time
+
+class Service {
+    name: String
+    latency_ms: uint
+    healthy: bool (true)
+}
+
+union CallError {
+    unavailable(String)
+}
+
+fn call(service: Service) String !CallError {
+    time.sleep_ms(service.latency_ms)
+    if !service.healthy : throw .unavailable(service.name)
+    return "%{service.name} ok"
+}
+
+fn call_or_report(service: Service) String {
+    return call(service) ! "%{service.name} down"
+}
+
+fn call_in_sequence(services: Array[Service]) Array[String] {
+    return services.map(fn(service) => call_or_report(service))
+}
+
+fn call_all(services: Array[Service]) Array[String] {
+    let tasks = services.map(fn(service) => co call_or_report(service))
+    return tasks.map(fn(task) => await task)
+}
+
+fn produce(channel: sync.Channel[uint], count: uint) {
+    each 1 .. count as value : channel.send(value) ! return
+    channel.close()
+}
+
+fn sum_from_channel(count: uint) uint !sync.SyncError {
+    let channel = sync.Channel[uint].new(2) !>
+    co produce(channel, count)
+    let sum: uint = 0
+    each channel as value : sum += value
+    return sum
+}
+
+fn elapsed_ms(work: fn()()) uint {
+    let started = time.mono_ms()
+    work()
+    return time.mono_ms() - started
+}

@@ -1,0 +1,28 @@
+fn primes_below(limit: uint, workers: uint) uint {
+    let primes, _ = count_primes(limit, workers) ! return 0
+    return primes
+}
+
+test "the count matches the known number of primes" {
+    assert(primes_below(10, 2) == 4)
+    assert(primes_below(100, 2) == 25)
+    assert(primes_below(100000, 4) == 9592)
+}
+
+test "adding workers never changes the answer" {
+    assert(primes_below(50000, 1) == 5133)
+    assert(primes_below(50000, 8) == 5133)
+}
+
+test "every chunk is processed exactly once" {
+    let _, exact = count_primes(10000, 4) ! panic("must run")
+    let _, partial = count_primes(10001, 4) ! panic("must run")
+    assert(exact == 2)
+    assert(partial == 3)
+}
+
+test "a pool without workers is an error and not a hang" {
+    let failed = false
+    count_primes(10, 0) ! { failed = true }
+    assert(failed)
+}

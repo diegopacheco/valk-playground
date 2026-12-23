@@ -1,0 +1,12 @@
+use valk.http
+
+fn main(args: Array[String]) {
+    let port = (args.get(1) ! "").to(u16) ! {
+        println("usage: app <port>")
+        exit(1)
+    }
+    let server = http.Server.new("127.0.0.1", port, handle)
+    server.stop_on_signal = true
+    println("listening on http://127.0.0.1:%port")
+    server.start() ! panic("cannot start the server on port %port")
+}

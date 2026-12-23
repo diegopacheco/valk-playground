@@ -1,0 +1,27 @@
+use valk.net
+
+value MAX_LINE (65536)
+
+fn serve(port: u16) !net.NetError {
+    let server = net.tcp_server("127.0.0.1", port) !>
+    let store = KvStore {}
+    println("listening on tcp://127.0.0.1:%port")
+    while true {
+        let connection = server.accept() ! continue
+        co talk(connection, store)
+    }
+}
+
+fn talk(connection: net.TcpConnection, store: KvStore) {
+    connection.set_timeouts(0, 5000)
+    let reader = LineReader {}
+    let buffer = [u8]{ 0 x 4096 }
+    while reader.pending.length <= MAX_LINE {
+        let count = connection.read(buffer) ! break
+        if count == 0 : break
+        each reader.feed(buffer[0 .. count].to_string()) as line {
+            connection.write(store.execute(line) + "\n") ! break
+        }
+    }
+    connection.close() _
+}

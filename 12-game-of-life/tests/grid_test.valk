@@ -1,0 +1,28 @@
+fn evolve(rows: Array[String], generations: uint) String {
+    return Grid.parse(rows).after(generations).rows().join("/")
+}
+
+test "a lonely cell dies and an empty grid stays empty" {
+    assert(evolve(.{ "....", ".#..", "....", "...." }, 1) == "..../..../..../....")
+    assert(evolve(.{ "...", "...", "..." }, 3) == ".../.../...")
+}
+
+test "a block never changes" {
+    assert(evolve(.{ "....", ".##.", ".##.", "...." }, 5) == "..../.##./.##./....")
+}
+
+test "a blinker flips and returns after two generations" {
+    let blinker = Array[String]{ ".....", ".....", ".###.", ".....", "....." }
+    assert(evolve(blinker, 1) == "...../..#../..#../..#../.....")
+    assert(evolve(blinker, 2) == blinker.join("/"))
+}
+
+test "a crowded cell dies" {
+    assert(evolve(.{ ".....", ".###.", ".###.", ".###.", "....." }, 1) == "..#../.#.#./#...#/.#.#./..#..")
+}
+
+test "a glider crosses the edges and returns to its start" {
+    let glider = Array[String]{ ".#....", "..#...", "###...", "......", "......", "......" }
+    assert(evolve(glider, 4) == "....../..#.../...#../.###../....../......")
+    assert(evolve(glider, 24) == glider.join("/"))
+}

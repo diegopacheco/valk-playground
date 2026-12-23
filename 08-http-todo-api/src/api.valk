@@ -1,0 +1,81 @@
+use valk.http
+use valk.json
+
+type Handler (fn(http.Request, Map[String])(http.Response))
+
+global router: http.Router[Handler] (build_router())
+shared store: Lock[TodoStore] (Lock[TodoStore].new(TodoStore {}) ! panic("cannot create the store"))
+
+fn build_router() http.Router[Handler] {
+    let routes = http.Router[Handler].new()
+    routes.add("GET", "/health", health)
+    routes.add("GET", "/todos", list_todos)
+    routes.add("POST", "/todos", create_todo)
+    routes.add("GET", "/todos/@id", show_todo)
+    routes.add("PUT", "/todos/@id/done", complete_todo)
+    routes.add("DELETE", "/todos/@id", delete_todo)
+    return routes
+}
+
+fn handle(req: http.Request) http.Response {
+    let route = router.find(req.method, req.path) ! {
+        let known = router.allowed_methods(req.path).length > 0
+        return known ? failure("method not allowed", 405) : failure("not found", 404)
+    }
+    return route.handler(req, route.params(req.path))
+}
+
+fn failure(message: String, code: u16) http.Response {
+    return http.Response.json_of(Map[String]{ "error" => message }, code)
+}
+
+fn todo_failure(error: TodoError) http.Response {
+    return match error {
+        .empty_title => failure("title is required", 400)
+        .not_found(id) => failure("no todo with id %id", 404)
+    }
+}
+
+fn read_id(params: Map[String]) uint {
+    return (params.get("id") ! "").to_uint() ! 0
+}
+
+fn health(req: http.Request, params: Map[String]) http.Response {
+    return http.Response.json_of(Map[String]{ "status" => "ok" })
+}
+
+fn list_todos(req: http.Request, params: Map[String]) http.Response {
+    lock store as state {
+        return http.Response.json(json.encode(state.todos.clone()))
+    }
+}
+
+fn create_todo(req: http.Request, params: Map[String]) http.Response {
+    let body = json.decode(req.body) ! return failure("body is not valid json", 400)
+    let title = body.get_string("title") ! return failure("title is required", 400)
+    lock store as state {
+        let todo = state.add(title) ! return todo_failure(E)
+        return http.Response.json(json.encode(todo.clone()), 201)
+    }
+}
+
+fn show_todo(req: http.Request, params: Map[String]) http.Response {
+    lock store as state {
+        let todo = state.find(read_id(params)) ! return todo_failure(E)
+        return http.Response.json(json.encode(todo.clone()))
+    }
+}
+
+fn complete_todo(req: http.Request, params: Map[String]) http.Response {
+    lock store as state {
+        let todo = state.complete(read_id(params)) ! return todo_failure(E)
+        return http.Response.json(json.encode(todo.clone()))
+    }
+}
+
+fn delete_todo(req: http.Request, params: Map[String]) http.Response {
+    lock store as state {
+        state.remove(read_id(params)) ! return todo_failure(E)
+        return http.Response.empty(204)
+    }
+}

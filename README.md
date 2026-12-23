@@ -4,26 +4,6 @@
 
 13 small pocs written in [Valk](https://valk-lang.dev/), a compiled language with static types, garbage collection and coroutines. Each poc has its own folder, README, `run.sh` and tests, and shows one part of the language. No poc uses an external package.
 
-## Pocs
-
-| Poc | What it shows | Unit tests |
-|---|---|---|
-| [interfaces-shapes](interfaces-shapes/README.md) | Different shapes behind one interface | 5 |
-| [error-unions-config](error-unions-config/README.md) | Parses `key = value` text into a typed config | 5 |
-| [generics-lru-cache](generics-lru-cache/README.md) | A cache with a fixed size for any key and value type | 5 |
-| [closures-order-pipeline](closures-order-pipeline/README.md) | Turns a list of orders into revenue, totals per category and top customers, then prices an order through a list of discounts | 6 |
-| [coroutines-fan-out](coroutines-fan-out/README.md) | Calls 4 slow services at the same time on one thread, then compares the time with calling them one by one | 4 |
-| [threads-worker-pool](threads-worker-pool/README.md) | Counts the prime numbers below 200000 with 1, 2, 4 and 8 operating system threads | 4 |
-| [json-document-store](json-document-store/README.md) | A small user database saved in one JSON file | 5 |
-| [http-todo-api](http-todo-api/README.md) | A REST API for todos served by several worker threads | 5 |
-| [tcp-key-value-store](tcp-key-value-store/README.md) | A small in memory key value server with a text protocol over TCP | 6 |
-| [regex-log-analyzer](regex-log-analyzer/README.md) | Reads a web server access log and prints the requests, bytes, server errors, status codes and top paths | 6 |
-| [crypto-hash-chain](crypto-hash-chain/README.md) | A small blockchain | 6 |
-| [game-of-life](game-of-life/README.md) | The rules of Conway on a grid where the edges connect | 5 |
-| [dijkstra-routes](dijkstra-routes/README.md) | Finds the shortest road between cities and says when there is no road or no such city | 6 |
-
-Total: 68 unit tests, plus one end to end verification per poc.
-
 ## How it works
 
 1. Each poc has its logic in `src/` and its unit tests in `tests/`. Both are compiled together by `valk test ./src ./tests`.

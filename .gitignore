@@ -12,7 +12,7 @@ vendor/
 *.profdata
 
 *.log
-!10-regex-log-analyzer/data/access.log
+!regex-log-analyzer/data/access.log
 *.pid
 
 .env

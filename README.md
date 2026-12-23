@@ -6,21 +6,21 @@
 
 ## Pocs
 
-| # | Poc | What it shows | Unit tests |
-|---|---|---|---|
-| 1 | [01-interfaces-shapes](01-interfaces-shapes/README.md) | Different shapes behind one interface | 5 |
-| 2 | [02-error-unions-config](02-error-unions-config/README.md) | Parses `key = value` text into a typed config | 5 |
-| 3 | [03-generics-lru-cache](03-generics-lru-cache/README.md) | A cache with a fixed size for any key and value type | 5 |
-| 4 | [04-closures-order-pipeline](04-closures-order-pipeline/README.md) | Turns a list of orders into revenue, totals per category and top customers, then prices an order through a list of discounts | 6 |
-| 5 | [05-coroutines-fan-out](05-coroutines-fan-out/README.md) | Calls 4 slow services at the same time on one thread, then compares the time with calling them one by one | 4 |
-| 6 | [06-threads-worker-pool](06-threads-worker-pool/README.md) | Counts the prime numbers below 200000 with 1, 2, 4 and 8 operating system threads | 4 |
-| 7 | [07-json-document-store](07-json-document-store/README.md) | A small user database saved in one JSON file | 5 |
-| 8 | [08-http-todo-api](08-http-todo-api/README.md) | A REST API for todos served by several worker threads | 5 |
-| 9 | [09-tcp-key-value-store](09-tcp-key-value-store/README.md) | A small in memory key value server with a text protocol over TCP | 6 |
-| 10 | [10-regex-log-analyzer](10-regex-log-analyzer/README.md) | Reads a web server access log and prints the requests, bytes, server errors, status codes and top paths | 6 |
-| 11 | [11-crypto-hash-chain](11-crypto-hash-chain/README.md) | A small blockchain | 6 |
-| 12 | [12-game-of-life](12-game-of-life/README.md) | The rules of Conway on a grid where the edges connect | 5 |
-| 13 | [13-dijkstra-routes](13-dijkstra-routes/README.md) | Finds the shortest road between cities and says when there is no road or no such city | 6 |
+| Poc | What it shows | Unit tests |
+|---|---|---|
+| [interfaces-shapes](interfaces-shapes/README.md) | Different shapes behind one interface | 5 |
+| [error-unions-config](error-unions-config/README.md) | Parses `key = value` text into a typed config | 5 |
+| [generics-lru-cache](generics-lru-cache/README.md) | A cache with a fixed size for any key and value type | 5 |
+| [closures-order-pipeline](closures-order-pipeline/README.md) | Turns a list of orders into revenue, totals per category and top customers, then prices an order through a list of discounts | 6 |
+| [coroutines-fan-out](coroutines-fan-out/README.md) | Calls 4 slow services at the same time on one thread, then compares the time with calling them one by one | 4 |
+| [threads-worker-pool](threads-worker-pool/README.md) | Counts the prime numbers below 200000 with 1, 2, 4 and 8 operating system threads | 4 |
+| [json-document-store](json-document-store/README.md) | A small user database saved in one JSON file | 5 |
+| [http-todo-api](http-todo-api/README.md) | A REST API for todos served by several worker threads | 5 |
+| [tcp-key-value-store](tcp-key-value-store/README.md) | A small in memory key value server with a text protocol over TCP | 6 |
+| [regex-log-analyzer](regex-log-analyzer/README.md) | Reads a web server access log and prints the requests, bytes, server errors, status codes and top paths | 6 |
+| [crypto-hash-chain](crypto-hash-chain/README.md) | A small blockchain | 6 |
+| [game-of-life](game-of-life/README.md) | The rules of Conway on a grid where the edges connect | 5 |
+| [dijkstra-routes](dijkstra-routes/README.md) | Finds the shortest road between cities and says when there is no road or no such city | 6 |
 
 Total: 68 unit tests, plus one end to end verification per poc.
 
@@ -59,7 +59,7 @@ Install Valk 0.12 from [valk-lang.dev](https://valk-lang.dev/), then check it:
 ## Run one poc
 
 ```bash
-cd 01-interfaces-shapes
+cd interfaces-shapes
 ./run.sh
 ./test.sh
 ```

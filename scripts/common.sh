@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 RUN_DIR="$ROOT/.run"
-SERVERS="08-http-todo-api:HTTP_TODO_API:http 09-tcp-key-value-store:TCP_KEY_VALUE_STORE:tcp"
+SERVERS="http-todo-api:HTTP_TODO_API:http tcp-key-value-store:TCP_KEY_VALUE_STORE:tcp"
 source "$ROOT/scripts/ports.env"
 
 fail() {
@@ -13,7 +13,7 @@ fail() {
 
 all_pocs() {
   local run
-  for run in "$ROOT"/[0-9][0-9]-*/run.sh; do
+  for run in "$ROOT"/*/run.sh; do
     basename "$(dirname "$run")"
   done
 }
